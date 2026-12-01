@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mediplus
+  namespace: mediplus
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mediplus
+  template:
+    metadata:
+      labels:
+        app: mediplus
+    spec:
+      initContainers:
+        - name: initialize-storage
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              if [ ! -f /data/.initialized ]; then
+                mkdir -p /data/media
+                cp /app/db.sqlite3 /data/db.sqlite3
+                cp -a /app/media/. /data/media/
+                touch /data/.initialized
+              fi
+          volumeMounts:
+            - name: mediplus-storage
+              mountPath: /data
+      containers:
+        - name: mediplus
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:latest
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - |
+              rm -rf /app/media
+              ln -s /data/media /app/media
+              ln -sf /data/db.sqlite3 /app/db.sqlite3
+              exec gunicorn mediplus.wsgi:application --bind 0.0.0.0:8000
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: mediplus-storage
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: mediplus-storage
+          persistentVolumeClaim:
+            claimName: mediplus-pvc

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mediplus-service
+  namespace: mediplus
+spec:
+  type: ClusterIP
+  selector:
+    app: mediplus
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
