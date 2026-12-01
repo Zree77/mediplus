@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: initialize-storage
-          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:build-1
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:build-2
           command:
             - /bin/sh
             - -c
@@ -33,7 +33,7 @@ spec:
               mountPath: /data
       containers:
         - name: mediplus
-          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:build-1
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/mediplus:build-2
           imagePullPolicy: Always
           command:
             - /bin/sh
