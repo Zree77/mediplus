@@ -207,7 +207,7 @@ EOF
                     APP_READY=0
 
                     for i in $(seq 1 30); do
-                        if curl -fsS http://127.0.0.1:8000/ >/dev/null 2>&1; then
+                        if curl -fsS http://127.0.0.1:8000/index >/dev/null 2>&1; then
                             APP_READY=1
                             break
                         fi
@@ -226,7 +226,7 @@ EOF
                         -v "$WORKSPACE/zap-reports:/zap/wrk:rw" \
                         ghcr.io/zaproxy/zaproxy:stable \
                         zap-baseline.py \
-                        -t http://127.0.0.1:8000 \
+                        -t http://127.0.0.1:8000/index \
                         -I \
                         -r zap-report.html \
                         -J zap-report.json \
